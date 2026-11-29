@@ -1,0 +1,11 @@
+error: `Base` is a trait path, and a Repeater carries types only
+         = help: write `Base` with an absolute path (`crate::Base` for this crate, `::other::Base` for another crate)
+  --> tests/ui/fail/repeater_relative_supertrait.rs:10:16
+   |
+10 | pub trait Sub: Base {
+   |                ^^^^
+...
+27 | #[sumtype(Sub)]
+   | --------------- in this attribute macro expansion
+   |
+   = note: this error originates in the macro `Sub` which comes from the expansion of the attribute macro `sumtype` (in Nightly builds, run with -Z macro-backtrace for more info)

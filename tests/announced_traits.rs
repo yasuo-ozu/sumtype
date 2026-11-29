@@ -10,7 +10,7 @@ use sumtype::{announce::announce, sumtype};
 mod checked {
     use super::*;
 
-    #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
     pub trait Named: ::core::fmt::Debug {
         fn name(&self) -> String;
         fn rename(&mut self, name: Option<&str>);
@@ -60,7 +60,7 @@ mod mock {
     use super::*;
     use std::fmt;
 
-    #[announce(crate = ::sumtype::announce, mock = ::core::fmt::Display)]
+    #[announce(announce = ::sumtype::announce, mock = ::core::fmt::Display)]
     pub trait MyDisplay {
         fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result;
     }
@@ -105,7 +105,7 @@ mod module_copy {
     pub trait Greet {
         fn greet<W: Write>(&self, w: &mut W) -> Local;
     }
-    #[announce(crate = ::sumtype::announce, emit_item = false)]
+    #[announce(announce = ::sumtype::announce, emit_item = false)]
     pub mod Greet {
         pub trait Greet {
             fn greet<W: Write>(&self, w: &mut W) -> Local;

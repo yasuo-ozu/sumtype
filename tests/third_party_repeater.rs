@@ -1,14 +1,14 @@
 //! A third-party `#[announce(repeater = ..)]` trait used as a `#[sumtype]` bound from another
 //! module: its relative types are rewritten with the entry's `type_leak` META.
 
-sumtype::announce::define_repeater!(pub Repeater);
+sumtype::announce::define_repeater!(crate::__repeater);
 
 pub mod defs {
     pub struct Local(pub u32);
 
     #[sumtype::announce::announce(
-        crate = sumtype::announce,
-        repeater = crate::Repeater
+        announce = sumtype::announce,
+        repeater = crate::__repeater
     )]
     pub trait Value {
         fn value(&self) -> Local;

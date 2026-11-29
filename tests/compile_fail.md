@@ -29,14 +29,14 @@ expansion did not emit).
 
 ```compile_fail
 use sumtype::announce::announce;
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait MyEq: ::core::cmp::Eq {}
 fn main() {}
 ```
 
 ```compile_fail
 use sumtype::{announce::announce, sumtype};
-#[announce(crate = ::sumtype::announce)]
+#[announce(announce = ::sumtype::announce)]
 trait MyEq: ::core::cmp::Eq {}
 impl MyEq for u8 {}
 impl MyEq for u16 {}
@@ -55,7 +55,7 @@ with a clear error (previously it was silently dropped, leaving the generated en
 
 ```compile_fail
 use sumtype::{announce::announce, sumtype};
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait MyComparable: ::core::cmp::PartialEq {}
 impl MyComparable for u8 {}
 impl MyComparable for u16 {}
@@ -75,7 +75,7 @@ A function without a receiver:
 
 ```compile_fail
 use sumtype::announce::announce;
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait NoReceiver {
     fn new() -> u8;
 }
@@ -86,7 +86,7 @@ An associated constant:
 
 ```compile_fail
 use sumtype::announce::announce;
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait HasConst {
     const N: usize;
 }
@@ -97,7 +97,7 @@ A generic associated type:
 
 ```compile_fail
 use sumtype::announce::announce;
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait Gat {
     type Item<'a>
     where
@@ -110,7 +110,7 @@ A `Self` that cannot be dispatched:
 
 ```compile_fail
 use sumtype::announce::announce;
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait SelfInVec {
     fn f(&self, v: ::core::option::Option<&Self>);
 }
@@ -121,7 +121,7 @@ A generic supertrait:
 
 ```compile_fail
 use sumtype::announce::announce;
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait GenericSuper: ::core::convert::AsRef<u8> {}
 fn main() {}
 ```
@@ -130,7 +130,7 @@ fn main() {}
 
 ```compile_fail
 use sumtype::announce::announce;
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 struct NotATrait;
 fn main() {}
 ```
@@ -165,7 +165,7 @@ use sumtype::{announce::announce, sumtype};
 trait Plain {}
 impl Plain for u8 {}
 impl Plain for u16 {}
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait MyTrait: crate::Plain {}
 impl MyTrait for u8 {}
 impl MyTrait for u16 {}
@@ -186,7 +186,7 @@ the README) resolves its paths at the `#[sumtype]` instead.
 ```compile_fail
 use sumtype::announce::announce;
 trait Base {}
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait Sub: Base {}
 fn main() {}
 ```
@@ -215,7 +215,7 @@ does not alpha-rename to avoid it. Renaming either generic resolves it.)
 
 ```compile_fail
 use sumtype::{announce::announce, sumtype};
-#[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+#[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
 trait Foo {
     fn foo<T: ::core::fmt::Display>(&self, t: T) -> String;
 }
@@ -244,7 +244,7 @@ machinery used for associated types; it is not currently supported.
 
 ```compile_fail
 use sumtype::{announce::announce, sumtype};
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait Foo {
     fn it(&self) -> impl ::core::iter::Iterator<Item = u32>;
 }

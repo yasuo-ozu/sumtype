@@ -13,8 +13,8 @@ pub use sumtype_macro::_sumtype_internal;
 
 /// Re-export of the [`announce`](https://docs.rs/announce) crate, so that a crate can announce its
 /// traits for `#[sumtype]` without depending on `announce` itself:
-/// `#[sumtype::announce::announce(crate = ::sumtype::announce, sumtype::check)]`. The option
-/// `crate = ..` tells `#[announce]` where its runtime is; it is optional for a crate that depends on
+/// `#[sumtype::announce::announce(announce = ::sumtype::announce, sumtype::check)]`. The option
+/// `announce = ..` tells `#[announce]` where its runtime is; it is optional for a crate that depends on
 /// `announce` directly. See [`check`].
 pub use announce;
 
@@ -36,8 +36,8 @@ pub mod __private {
 /// ```
 /// use sumtype::{announce::announce, sumtype};
 ///
-/// // `crate = ..` is needed when the crate does not depend on `announce` itself.
-/// #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+/// // `announce = ..` is needed when the crate does not depend on `announce` itself.
+/// #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
 /// pub trait Greet {
 ///     fn greet(&self) -> String;
 /// }
@@ -62,7 +62,7 @@ pub mod __private {
 ///
 /// ```compile_fail
 /// use sumtype::announce::announce;
-/// #[announce(crate = ::sumtype::announce, sumtype::check)]
+/// #[announce(announce = ::sumtype::announce, sumtype::check)]
 /// pub trait Bad {
 ///     fn new() -> u8; // no receiver
 /// }

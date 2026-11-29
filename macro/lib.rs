@@ -48,10 +48,10 @@ fn gen_trait_impls(
     ty_generics: &[GenericArgument],
     where_clause: &[WherePredicate],
 ) -> TokenStream {
-    let list: announce::helper::ContList = bounds
+    let list: announce::format::ContList = bounds
         .iter()
-        .map(|(p, _)| announce::helper::Cont::bang((*p).clone()))
-        .chain(std::iter::once(announce::helper::Cont::bang(
+        .map(|(p, _)| announce::format::Cont::bang((*p).clone()))
+        .chain(std::iter::once(announce::format::Cont::bang(
             parse_quote!(#krate::_sumtype_internal),
         )))
         .collect();
@@ -741,17 +741,23 @@ fn inner(args: &Arguments, input: TokenStream) -> TokenStream {
 #[proc_macro_error]
 #[proc_macro]
 pub fn _sumtype_internal(input: TokenStream1) -> TokenStream1 {
-    announce::helper::callback(input.into(), sumtype_internal::sumtype_internal).into()
+    announce::format::callback(input.into(), sumtype_internal::sumtype_internal).into()
 }
 
 /// The implementation of `sumtype::check`: validates a trait at its definition (see the docs of
-/// `sumtype::check`). Run by `#[announce(sumtype::check)]` as
-/// `check! { @announce_format "1" (), TRAIT }`; `announce::helper::check` also answers the query
-/// for the attributes and accepts a call without the `@announce_format` prefix.
+/// `sumtype::check`). `#[announce(sumtype::check)]` calls it once, with the attribute query, and
+/// `announce::check::checker` answers the query and runs the check on the trait as written there
+/// (`#[cfg]` inside it is not evaluated yet). It cannot be called by hand.
 #[proc_macro_error]
 #[proc_macro]
 pub fn check(input: TokenStream1) -> TokenStream1 {
-    announce::helper::check(input.into(), &[], |c| match &c.item {
+    let input: TokenStream = input.into();
+    // An `abort!` in the check must not lose announce's query: with the query as the dummy, the
+    // item and its trampoline are still emitted, next to the errors.
+    if let Ok(query) = parse2::<announce::format::Input>(input.clone()) {
+        proc_macro_error::set_dummy(query.answer(&[]));
+    }
+    announce::check::checker(input, &[], |c| match &c.item {
         Item::Trait(item_trait) => {
             supertrait::validate_trait(item_trait, &parse_quote!(::sumtype));
             Ok(TokenStream::new())
