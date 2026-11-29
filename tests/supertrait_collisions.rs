@@ -13,11 +13,11 @@ use sumtype::{announce::announce, sumtype};
 // A user trait chained as the supertrait of another one.
 mod user_chain {
     use super::*;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Base {
         fn base(&self) -> u32;
     }
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Derived: crate::user_chain::Base {
         fn derived(&self) -> u32;
     }
@@ -66,7 +66,7 @@ mod user_chain {
 // mapped to `::announce_std::iter::Iterator`.
 mod bare_name_collision {
     use super::*;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Iterator {
         fn my_step(&self) -> u8;
     }
@@ -82,7 +82,7 @@ mod bare_name_collision {
             9
         }
     }
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Stepper: crate::bare_name_collision::Iterator {
         fn label(&self) -> &'static str;
     }
@@ -118,7 +118,7 @@ mod bare_name_collision {
 mod std_error_supertrait {
     use super::*;
     use std::fmt;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait AppError: ::std::error::Error {
         fn code(&self) -> u32;
     }

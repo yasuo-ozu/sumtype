@@ -67,7 +67,7 @@ add to your `Cargo.toml` next to `sumtype`:
 ```toml
 [dependencies]
 sumtype = "0.6"
-announce-std = "0.2"
+announce-std = "0.3"
 ```
 
 Here `#[sumtype]` generates a sum type that can hold any of the concrete types implementing the specified trait, and `sumtype!` wraps each expression so they share that type within the function. Because the sum type is a plain enum, it avoids heap allocation, and when the branch is known at compile time the compiler optimizes the abstraction away.
@@ -371,14 +371,14 @@ handle_error(get_error(false));
 A trait is made usable with `#[sumtype]` by announcing it with
 [`#[announce]`](https://docs.rs/announce): `sumtype` re-exports the `announce` crate as
 `sumtype::announce`, so a crate that depends only on `sumtype` writes
-`#[sumtype::announce::announce(crate = ::sumtype::announce)]` (the `crate = ..` option names the
+`#[sumtype::announce::announce(announce = ::sumtype::announce)]` (the `announce = ..` option names the
 re-export; it can be left out when your crate depends on `announce` itself). List `sumtype::check`
 among the options to have the trait validated at its definition instead of at each `#[sumtype]`:
 
 ```rust
 use sumtype::{announce::announce, sumtype};
 
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 pub trait MyCustomTrait {
     fn process(&self) -> ::std::string::String;
 }
@@ -451,7 +451,7 @@ pub trait Greet {
     fn greet<W: Write>(&self, w: &mut W);
 }
 // The copy: `Greet!` is the trampoline, and `Write` resolves at the `#[sumtype]`.
-#[announce(crate = ::sumtype::announce, emit_item = false)]
+#[announce(announce = ::sumtype::announce, emit_item = false)]
 pub mod Greet {
     pub trait Greet {
         fn greet<W: Write>(&self, w: &mut W);
@@ -469,7 +469,7 @@ collection of such mirrors for `std`.
 ```rust
 use sumtype::{announce::announce, sumtype};
 
-#[announce(crate = ::sumtype::announce, mock = ::core::fmt::Display)]
+#[announce(announce = ::sumtype::announce, mock = ::core::fmt::Display)]
 pub trait MyDisplay {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result;
 }
@@ -484,9 +484,9 @@ assert_eq!(show(false).to_string(), "one");
 ## The `announce` crate
 
 `sumtype` re-exports [`announce`](https://docs.rs/announce) as `sumtype::announce`: the attribute
-`#[sumtype::announce::announce]`, the helpers of `announce::helper` for writing your own callbacks
+`#[sumtype::announce::announce]`, the helpers of `announce::format` for writing your own callbacks
 and the like are available without a dependency on `announce` itself. Pass
-`crate = ::sumtype::announce` to the attribute in that case, as in the examples above.
+`announce = ::sumtype::announce` to the attribute in that case, as in the examples above.
 
 See the [`sumtype::check` documentation](https://docs.rs/sumtype/latest/sumtype/macro.check.html)
 for the full requirements and more advanced patterns for building custom sumtype-compatible traits.
@@ -497,18 +497,18 @@ for the full requirements and more advanced patterns for building custom sumtype
 is a breaking change for the users of 0.4:
 
 - **`sumtype::traits` is removed.** Name the `std` traits through `announce-std` (add
-  `announce-std = "0.2"` to your `Cargo.toml`): `#[sumtype(::announce_std::iter::Iterator)]` instead
+  `announce-std = "0.3"` to your `Cargo.toml`): `#[sumtype(::announce_std::iter::Iterator)]` instead
   of `#[sumtype(sumtype::traits::Iterator)]`, and likewise `::announce_std::io::Read`,
   `::announce_std::fmt::Debug`, `::announce_std::fmt::Display`, `::announce_std::error::Error`,
   `::announce_std::hash::Hash`, `::announce_std::clone::Clone`, `::announce_std::marker::Copy`.
-- **`#[sumtrait]` is removed.** Announce the trait with `#[sumtype::announce::announce(crate =
+- **`#[sumtrait]` is removed.** Announce the trait with `#[sumtype::announce::announce(announce =
   ::sumtype::announce)]` (or `#[announce]` when your crate depends on `announce`). The options map
   as follows:
 
   | `#[sumtrait(..)]` | now |
   | --- | --- |
   | `marker = Path` | dropped (it was already unused) |
-  | `krate = path` | dropped (`#[sumtype]` finds `sumtype` itself); announce's `crate = path` names the announce runtime |
+  | `krate = path` | dropped (`#[sumtype]` finds `sumtype` itself); announce's `announce = path` names the announce runtime |
   | `implement = path` | `#[announce(mock = path)]` |
   | validation at the definition | `#[announce(sumtype::check)]` (new), and `#[sumtype]` validates the traits that were not checked |
   | paths resolved where `#[sumtype]` is used | announce requires paths that resolve everywhere: absolute trait paths, `allow_std_prelude = true` or a `repeater` for types, or the module copy shown in [Custom Traits](#custom-traits) |

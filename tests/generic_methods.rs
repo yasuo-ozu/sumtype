@@ -10,7 +10,7 @@ use sumtype::{announce::announce, sumtype};
 mod arg_position {
     use super::*;
     use std::fmt::Write;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Greet {
         fn greet<W: ::core::fmt::Write>(&self, w: &mut W);
     }
@@ -46,7 +46,7 @@ mod arg_position {
 mod by_value {
     use super::*;
     use std::fmt::Debug;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Foo {
         fn foo<T: ::core::fmt::Debug>(&self, x: T) -> ::std::string::String;
     }
@@ -79,7 +79,7 @@ mod by_value {
 
 mod return_only {
     use super::*;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Make {
         fn make_default<T: ::core::default::Default>(&self) -> T;
     }
@@ -112,7 +112,7 @@ mod return_only {
 
 mod const_generic {
     use super::*;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Idx {
         fn val<const N: usize>(&self) -> usize;
     }
@@ -145,7 +145,7 @@ mod const_generic {
 
 mod lifetime_generic {
     use super::*;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Pick {
         fn pick<'x>(&self, s: &'x str) -> &'x str;
     }

@@ -6,13 +6,13 @@
 use sumtype::{announce::announce, sumtype};
 
 mod a {
-    #[sumtype::announce::announce(crate = ::sumtype::announce, sumtype::check)]
+    #[sumtype::announce::announce(announce = ::sumtype::announce, sumtype::check)]
     pub trait Named {
         fn a_name(&self) -> &'static str;
     }
 }
 mod b {
-    #[sumtype::announce::announce(crate = ::sumtype::announce, sumtype::check)]
+    #[sumtype::announce::announce(announce = ::sumtype::announce, sumtype::check)]
     pub trait Named {
         fn b_name(&self) -> &'static str;
     }
@@ -52,12 +52,12 @@ fn make(x: bool) -> impl a::Named + b::Named {
 
 // A user supertrait reached through a qualified path.
 mod base {
-    #[sumtype::announce::announce(crate = ::sumtype::announce, sumtype::check)]
+    #[sumtype::announce::announce(announce = ::sumtype::announce, sumtype::check)]
     pub trait Base {
         fn base(&self) -> u8;
     }
 }
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait Derived: crate::base::Base {
     fn derived(&self) -> u8;
 }

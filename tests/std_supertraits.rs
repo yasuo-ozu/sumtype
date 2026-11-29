@@ -3,7 +3,7 @@
 
 use sumtype::{announce::announce, sumtype};
 
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait MySumTrait: ::announce_std::clone::Clone {}
 
 #[allow(unused, clippy::implied_bounds_in_impls)]
@@ -22,7 +22,7 @@ fn f1(a: bool) -> impl MySumTrait + Clone {
     }
 }
 
-#[announce(crate = ::sumtype::announce, sumtype::check)]
+#[announce(announce = ::sumtype::announce, sumtype::check)]
 trait MyCopy: ::announce_std::marker::Copy {}
 
 impl MyCopy for usize {}

@@ -1,4 +1,5 @@
-error: announce: trait paths must be absolute (`::core::fmt::Display`, `crate::Base`; `Sized` and `?Sized` may be bare); a repeater only covers types, not traits
+error: `Base` is a trait path, and a Repeater carries types only
+         = help: write `Base` with an absolute path (`crate::Base` for this crate, `::other::Base` for another crate)
  --> tests/ui/fail/relative_supertrait.rs:6:16
   |
 6 | pub trait Sub: Base {}

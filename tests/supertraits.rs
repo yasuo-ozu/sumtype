@@ -11,7 +11,7 @@ use sumtype::{announce::announce, sumtype};
 
 mod qualified_debug {
     use super::*;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Named: ::std::fmt::Debug {
         fn name(&self) -> &'static str;
     }
@@ -47,7 +47,7 @@ mod qualified_debug {
 mod qualified_display {
     use super::*;
     use std::fmt;
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Labeled: ::std::fmt::Display {}
     struct A;
     struct B;
@@ -82,7 +82,7 @@ mod qualified_hash_and_debug {
     use super::*;
     use std::hash::{Hash, Hasher};
     // Two qualified built-in supertraits at once.
-    #[announce(crate = ::sumtype::announce, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, sumtype::check)]
     trait Keyish: ::std::fmt::Debug + ::std::hash::Hash {}
     #[derive(Debug, Hash)]
     struct A(u32);
@@ -114,7 +114,7 @@ mod bare_prelude_clone {
     use super::*;
     // `Clone` is a prelude trait, so the bare ident (allowed by `allow_std_prelude`) resolves and
     // maps to `announce_std::clone::Clone`.
-    #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
     trait Dup: Clone {
         fn tag(&self) -> u8;
     }

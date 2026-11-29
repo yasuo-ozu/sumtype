@@ -2,7 +2,7 @@ use super::{random, split_for_impl};
 use crate::supertrait::{
     process_supported_supertraits, reject_generic_supertraits, validate_trait,
 };
-use announce::helper::{Cont, Entry, Gather, KvArgs};
+use announce::format::{Cont, Entry, Gather};
 use proc_macro2::Span;
 use proc_macro2::TokenStream;
 use proc_macro_error::abort;
@@ -42,24 +42,46 @@ struct Context {
 #[derive(syn_derive::Parse)]
 struct Bound(Path, #[allow(dead_code)] Token![=>], Ident);
 
-fn list<T: Parse>(kv: &mut KvArgs, key: &str) -> Result<Punctuated<T, Token![,]>> {
-    Ok(kv.list::<T>(key)?.unwrap_or_default().into_iter().collect())
+/// `key = VALUE,` of the context, in the order that `gen_trait_impls` writes.
+fn key(input: parse::ParseStream, name: &str) -> Result<()> {
+    let k: Ident = input.parse()?;
+    if k != name {
+        return Err(Error::new(k.span(), format!("expected `{}`", name)));
+    }
+    input.parse::<Token![=]>().map(|_| ())
+}
+
+fn value<T: Parse>(input: parse::ParseStream, name: &str) -> Result<T> {
+    key(input, name)?;
+    let v = input.parse()?;
+    input.parse::<Token![,]>()?;
+    Ok(v)
+}
+
+fn list<T: Parse>(input: parse::ParseStream, name: &str) -> Result<Punctuated<T, Token![,]>> {
+    key(input, name)?;
+    let content;
+    bracketed!(content in input);
+    let v = Punctuated::parse_terminated(&content)?;
+    input.parse::<Token![,]>()?;
+    Ok(v)
 }
 
 impl Context {
-    fn parse(rest: &announce::helper::Input) -> Result<Self> {
-        let mut kv: KvArgs = parse2(rest.rest_as::<proc_macro2::Group>()?.stream())?;
-        let ctx = Context {
-            krate: kv.require("krate")?,
-            bounds: list(&mut kv, "bounds")?,
-            enum_path: kv.require("enum_path")?,
-            unspecified_ty_params: list(&mut kv, "unspecified_ty_params")?,
-            variants: list(&mut kv, "variants")?,
-            impl_generics_base: list(&mut kv, "impl_generics_base")?,
-            ty_generics_base: list(&mut kv, "ty_generics_base")?,
-            where_clause_base: list(&mut kv, "where_clause_base")?,
+    fn parse(rest: &announce::format::Input) -> Result<Self> {
+        let parser = |input: parse::ParseStream| -> Result<Self> {
+            Ok(Context {
+                krate: value(input, "krate")?,
+                bounds: list(input, "bounds")?,
+                enum_path: value(input, "enum_path")?,
+                unspecified_ty_params: list(input, "unspecified_ty_params")?,
+                variants: list(input, "variants")?,
+                impl_generics_base: list(input, "impl_generics_base")?,
+                ty_generics_base: list(input, "ty_generics_base")?,
+                where_clause_base: list(input, "where_clause_base")?,
+            })
         };
-        kv.finish().map(|_| ctx)
+        parse::Parser::parse2(parser, rest.rest_as::<proc_macro2::Group>()?.stream())
     }
 }
 
@@ -281,13 +303,10 @@ fn forwarded_by_mock(mock: &Path, f: &TraitItemFn) -> bool {
 /// a copy wrapped in an inline module of the same name (`#[announce(emit_item = false)] mod T {
 /// trait T {..} }`): its relative paths then resolve at the `#[sumtype]` site, and the module
 /// is unwrapped here. A trait announced with `repeater = ..` has its relative types rewritten to
-/// the repeater projections (its `type_leak` META), so they resolve here.
-fn trait_of(entry: &Entry) -> Option<ItemTrait> {
-    let mut item = parse2::<Item>(entry.item.clone()).ok()?;
-    if let Some(type_leak) = entry.type_leak().ok().flatten() {
-        type_leak.apply(&mut item);
-    }
-    match item {
+/// the repeater projections (`Entry::item_resolved`), so they resolve here; the errors of its
+/// table are reported.
+fn trait_of(entry: &Entry) -> Result<Option<ItemTrait>> {
+    Ok(match entry.item_resolved()? {
         Item::Trait(t) => Some(t),
         Item::Mod(ItemMod {
             content: Some((_, items)),
@@ -297,11 +316,11 @@ fn trait_of(entry: &Entry) -> Option<ItemTrait> {
             _ => None,
         },
         _ => None,
-    }
+    })
 }
 
 fn node_of(entry: &Entry, krate: &Path) -> Result<Node> {
-    let mut item_trait: ItemTrait = trait_of(entry).unwrap_or_else(|| {
+    let mut item_trait: ItemTrait = trait_of(entry)?.unwrap_or_else(|| {
         abort!(
             entry.key.path().span(),
             "`{}` is not a trait; `#[sumtype]` bounds must be announced traits (`#[announce]`, or `announce_std::iter::Iterator` and the like)",
@@ -335,7 +354,7 @@ fn node_of(entry: &Entry, krate: &Path) -> Result<Node> {
 
 /// Receives `[_sumtype_internal!] ENTRY* { context }`: the definitions of every `#[sumtype]`
 /// bound (and, after further rounds, of their supertraits), and emits the impls.
-pub fn sumtype_internal(input: announce::helper::Input) -> Result<TokenStream> {
+pub fn sumtype_internal(input: announce::format::Input) -> Result<TokenStream> {
     let ctx = Context::parse(&input)?;
     let krate = &ctx.krate;
 
@@ -344,7 +363,7 @@ pub fn sumtype_internal(input: announce::helper::Input) -> Result<TokenStream> {
     let needed = ctx.bounds.iter().map(|b| b.0.clone()).chain(
         input
             .entries_in_order()
-            .filter_map(|e| Some((e, trait_of(e)?)))
+            .filter_map(|e| Some((e, trait_of(e).ok()??)))
             .flat_map(|(e, item)| supertraits_of(e, &item, krate)),
     );
     if let Gather::Fetch(ts) = input.gather(needed.map(Cont::bang).collect::<Vec<_>>()) {

@@ -10,7 +10,7 @@ use sumtype::{announce::announce, sumtype};
 mod multiple_type_params {
     use super::*;
     use std::fmt::Display;
-    #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
     trait Combine {
         fn combine<T: ::core::fmt::Display, U: ::core::fmt::Display>(&self, t: T, u: U) -> String;
     }
@@ -43,7 +43,7 @@ mod multiple_type_params {
 
 mod where_clause_assoc_type {
     use super::*;
-    #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
     trait Total {
         fn total<I>(&self, it: I) -> u32
         where
@@ -84,7 +84,7 @@ mod where_clause_assoc_type {
 
 mod higher_ranked_bound {
     use super::*;
-    #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
     trait Apply {
         fn apply<F>(&self, f: F) -> usize
         where
@@ -125,7 +125,7 @@ mod higher_ranked_bound {
 
 mod dependent_turbofish_return {
     use super::*;
-    #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
     trait Convert {
         fn convert<T, U: From<T>>(&self, t: T) -> U;
     }
@@ -158,7 +158,7 @@ mod dependent_turbofish_return {
 
 mod lifetime_type_const_mix {
     use super::*;
-    #[announce(crate = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
+    #[announce(announce = ::sumtype::announce, allow_std_prelude = true, sumtype::check)]
     trait Arr {
         fn arr<'a, T: Copy, const N: usize>(&self, x: T, tag: &'a str) -> ([T; N], &'a str);
     }
