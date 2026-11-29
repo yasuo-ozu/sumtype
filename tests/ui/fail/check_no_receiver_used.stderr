@@ -1,0 +1,16 @@
+error: `#[sumtype]` requires a receiver (`self`, `&self` or `&mut self`) as the first parameter
+ --> tests/ui/fail/check_no_receiver_used.rs:5:8
+  |
+5 |     fn new() -> u8;
+  |        ^^^
+
+error: `#[sumtype]` requires a receiver (`self`, `&self` or `&mut self`) as the first parameter
+ --> tests/ui/fail/check_no_receiver_used.rs:5:8
+  |
+5 |     fn new() -> u8;
+  |        ^^^
+...
+8 | #[sumtype(NoReceiver)]
+  | ---------------------- in this attribute macro expansion
+  |
+  = note: this error originates in the macro `NoReceiver` which comes from the expansion of the attribute macro `sumtype` (in Nightly builds, run with -Z macro-backtrace for more info)

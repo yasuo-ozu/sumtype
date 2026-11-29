@@ -751,7 +751,13 @@ pub fn _sumtype_internal(input: TokenStream1) -> TokenStream1 {
 #[proc_macro_error]
 #[proc_macro]
 pub fn check(input: TokenStream1) -> TokenStream1 {
-    announce::check::checker(input.into(), &[], |c| match &c.item {
+    let input: TokenStream = input.into();
+    // An `abort!` in the check must not lose announce's query: with the query as the dummy, the
+    // item and its trampoline are still emitted, next to the errors.
+    if let Ok(query) = parse2::<announce::format::Input>(input.clone()) {
+        proc_macro_error::set_dummy(query.answer(&[]));
+    }
+    announce::check::checker(input, &[], |c| match &c.item {
         Item::Trait(item_trait) => {
             supertrait::validate_trait(item_trait, &parse_quote!(::sumtype));
             Ok(TokenStream::new())
